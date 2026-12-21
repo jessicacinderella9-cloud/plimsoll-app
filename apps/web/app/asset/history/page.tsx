@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ago, bpsToPercent, tierLabel, tierFromName } from "@plimsoll/sdk";
 import type { IndexerReport } from "@plimsoll/sdk";
+import { CoverageHeatmap } from "@/components/CoverageHeatmap";
 import { Skeleton, nowSecs } from "@/components/ui";
 import {
   buildCsv,
@@ -61,6 +62,10 @@ function HistoryDetail() {
 
   const allRows = useMemo(() => (reports ? toHistoryRows(reports, supply) : []), [reports, supply]);
   const rows = useMemo(() => filterByRange(allRows, range), [allRows, range]);
+  const heatmapPoints = useMemo(
+    () => allRows.map((row) => ({ t: row.timestamp, bps: row.bps })),
+    [allRows],
+  );
 
   const applyRange = useCallback(() => {
     const url = new URL(window.location.href);
@@ -153,6 +158,19 @@ function HistoryDetail() {
           Export CSV
         </button>
       </div>
+
+      {heatmapPoints.length > 0 ? (
+        <section className="mt" aria-labelledby="heatmap-heading">
+          <h2 id="heatmap-heading" style={{ marginTop: 0 }}>
+            Daily coverage calendar
+          </h2>
+          <p className="sub">
+            One square per UTC day over the last 12 months, coloured by the reading from the latest
+            reserve report on or before that day.
+          </p>
+          <CoverageHeatmap points={heatmapPoints} />
+        </section>
+      ) : null}
 
       {rows.length === 0 ? (
         <p className="notice notice-info" style={{ marginTop: 16 }}>
