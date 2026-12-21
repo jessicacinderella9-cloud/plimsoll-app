@@ -3,7 +3,7 @@
 import { safeHref } from "@/lib/safe-href";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Tier,
   ago,
@@ -61,6 +61,9 @@ import {
 import { useRefreshIntervalSetting } from "@/lib/refresh-interval";
 import { RefreshControls } from "@/components/RefreshControls";
 import { HistoryChart, type HistoryPoint } from "@/components/HistoryChart";
+import { CoverageHeatmap } from "@/components/CoverageHeatmap";
+import { usePublishAssetSummary } from "@/components/AssetSummary";
+import type { AssetSummary } from "@/lib/asset-summary";
 import {
   addWatch,
   isWatching,
@@ -243,6 +246,19 @@ function AssetContent({ query }: { query: ReturnType<typeof assetFromSearch> }) 
 
   useEffect(() => () => titleManager.current?.restore(), []);
 
+  // Keeps the sticky header's asset summary in step with the reading above.
+  const summary = useMemo<AssetSummary | null>(() => {
+    if (!currentAsset) return null;
+    const c = currentAsset.coverage;
+    return {
+      sac: currentAsset.sac,
+      code: currentAsset.code,
+      bps: c?.bps,
+      status: statusOf(c?.bps, c?.reportAsOf, c?.supplyPostedAt, now),
+    };
+  }, [currentAsset, now]);
+  usePublishAssetSummary(summary);
+
   // Remember the last asset opened so the homepage can restore it after a
   // reload. Every navigation path that opens an asset passes through this
   // page, so storing here keeps the value consistent.
@@ -316,7 +332,7 @@ function AssetContent({ query }: { query: ReturnType<typeof assetFromSearch> }) 
       </p>
       <LiveUpdates sac={asset.sac} onRefresh={refresh} />
       <WatchButton sac={asset.sac} code={asset.code} bps={c?.bps} status={status} />
-      <div className="spread">
+      <div className="spread" id="asset-summary-anchor">
         <div>
           <h1 style={{ marginBottom: 4 }}>{asset.code}</h1>
           <div className="sub">
@@ -566,6 +582,7 @@ function AssetContent({ query }: { query: ReturnType<typeof assetFromSearch> }) 
             Reserve coverage ratio from the last {history.length} reports. Timestamps are UTC.
           </p>
           <HistoryChart points={history} />
+          <CoverageHeatmap points={history} />
         </section>
       ) : null}
 

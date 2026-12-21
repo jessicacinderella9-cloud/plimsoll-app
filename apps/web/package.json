@@ -5,8 +5,9 @@
   "license": "Apache-2.0",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/apply-csp.mjs",
+    "build": "node scripts/check-images.mjs && next build && node scripts/apply-csp.mjs",
     "test": "vitest run",
+    "check:images": "node scripts/check-images.mjs",
     "audit:a11y": "node scripts/axe-audit.mjs",
     "test:e2e": "playwright test",
     "start": "npx serve out",

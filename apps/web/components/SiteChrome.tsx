@@ -9,6 +9,7 @@ import { config, explorer } from "@/lib/config";
 import { loadIndexerStatus, type IndexerStatus } from "@/lib/data";
 import { handleGlobalShortcut } from "@/lib/keyboard-shortcuts";
 import { toggleTheme } from "@/lib/theme";
+import { StickyAssetSummary } from "./AssetSummary";
 import { SearchPalette } from "./SearchPalette";
 import { ShortcutDialog } from "./ShortcutDialog";
 import { ThemeToggle } from "./ThemeToggle";
@@ -118,7 +119,7 @@ export function Header() {
           <PlimsollMark />
           Plimsoll
         </Link>
-        <span className="net-pill">{config.networkName}</span>
+        <StickyAssetSummary fallback={<span className="net-pill">{config.networkName}</span>} />
         <form
           className="site-search"
           role="search"

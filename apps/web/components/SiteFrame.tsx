@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { AssetSummaryProvider } from "./AssetSummary";
 import { Footer, Header } from "./SiteChrome";
 
 export function SiteFrame({ children }: { children: ReactNode }) {
@@ -9,7 +10,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
   const embedded = pathname === "/widget" || pathname === "/widget/";
 
   return (
-    <>
+    <AssetSummaryProvider>
       {!embedded ? (
         <>
           <a href="#main-content" className="skip-link">
@@ -22,6 +23,6 @@ export function SiteFrame({ children }: { children: ReactNode }) {
         <div className={embedded ? "widget-wrap" : "wrap"}>{children}</div>
       </main>
       {!embedded ? <Footer /> : null}
-    </>
+    </AssetSummaryProvider>
   );
 }

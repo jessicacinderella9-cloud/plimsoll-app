@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ago, bpsToPercent, formatUnits, shortAddress, tierLabel } from "@plimsoll/sdk";
+import { AppImage } from "@/components/AppImage";
 import {
   Gauge,
   Skeleton,
@@ -160,6 +161,15 @@ function ShareContent() {
           <div className="stat-value">{c ? tierLabel(c.tier) : "—"}</div>
         </div>
       </div>
+
+      <figure className="share-card-preview mt">
+        <AppImage
+          name="og"
+          sizes="(max-width: 640px) 100vw, 560px"
+          className="share-card-image"
+        />
+        <figcaption className="sub">Preview of the shared card image.</figcaption>
+      </figure>
 
       <div className="mt" style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
         <Link href={`/asset/?sac=${encodeURIComponent(sac)}`} className="button secondary">
