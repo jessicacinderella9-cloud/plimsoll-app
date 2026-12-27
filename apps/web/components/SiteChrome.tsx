@@ -9,6 +9,7 @@ import { config, explorer } from "@/lib/config";
 import { loadIndexerStatus, type IndexerStatus } from "@/lib/data";
 import { handleGlobalShortcut } from "@/lib/keyboard-shortcuts";
 import { toggleTheme } from "@/lib/theme";
+import { useHeaderSummary } from "./HeaderSummary";
 import { SearchPalette } from "./SearchPalette";
 import { ShortcutDialog } from "./ShortcutDialog";
 import { ThemeToggle } from "./ThemeToggle";
@@ -30,6 +31,8 @@ const DOCS_URL = "https://plimsoll-protocol.gitbook.io/plimsoll-protocol-docs/";
 export function Header() {
   const path = usePathname();
   const router = useRouter();
+  const headerSummary = useHeaderSummary();
+  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
@@ -66,6 +69,12 @@ export function Header() {
     setSearchError("");
     router.push(`/asset/?sac=${encodeURIComponent(result.sac)}`);
   };
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -111,8 +120,10 @@ export function Header() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const summary = headerSummary?.summary;
+
   return (
-    <header className="site-header">
+    <header className="site-header" data-scrolled={scrolled ? "true" : undefined}>
       <div className="wrap">
         <Link href="/" className="brand">
           <PlimsollMark />
@@ -201,6 +212,14 @@ export function Header() {
           </a>
         </nav>
       </div>
+      {summary?.active ? (
+        <div className="header-asset-summary" data-testid="header-asset-summary">
+          <div className="wrap">
+            <span className="sr-only">Current asset:</span>
+            {summary.content}
+          </div>
+        </div>
+      ) : null}
       {shortcutsOpen ? (
         <ShortcutDialog
           dialogRef={shortcutsDialog}
