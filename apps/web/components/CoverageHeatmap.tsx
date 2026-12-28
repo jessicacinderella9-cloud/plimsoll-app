@@ -1,10 +1,5 @@
 import { bpsToPercent, type CoverageStatus } from "@plimsoll/sdk";
-import {
-  heatmapWeeks,
-  summariseHeatmap,
-  type HeatmapDay,
-  type HeatmapWeek,
-} from "@/lib/heatmap";
+import { heatmapWeeks, summariseHeatmap, type HeatmapDay, type HeatmapWeek } from "@/lib/heatmap";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
@@ -79,7 +74,9 @@ export function CoverageHeatmap({ days }: { days: readonly HeatmapDay[] }) {
           <tbody>
             {WEEKDAYS.map((name, dow) => (
               <tr key={name}>
-                <th scope="row" className="heatmap-day-label">{name}</th>
+                <th scope="row" className="heatmap-day-label">
+                  {name}
+                </th>
                 {weeks.map((week, index) => {
                   const day = week[dow] ?? null;
                   if (!day) return <td key={index} className="heatmap-empty" />;

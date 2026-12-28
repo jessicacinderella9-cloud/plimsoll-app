@@ -24,7 +24,7 @@ describe("CoverageHeatmap", () => {
 
     expect(html).toContain('data-testid="coverage-heatmap"');
     expect(html).toContain('class="heatmap-scroll"');
-    expect((html.match(/class="heatmap-cell /g) ?? []).length).toBe(days.length);
+    expect((html.match(/data-date="/g) ?? []).length).toBe(days.length);
     expect(html).toContain(`data-date="${isoDate(utcDayStart(NOW))}"`);
     expect(html).toContain("Fully backed (100.00%)");
     expect(html).toContain("Daily coverage levels from");

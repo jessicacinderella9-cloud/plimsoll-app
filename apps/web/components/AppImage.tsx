@@ -21,12 +21,6 @@ export function AppImage({
   ...props
 }: AppImageProps) {
   return (
-    <Image
-      alt={alt}
-      loading={loading}
-      decoding={decoding}
-      unoptimized={unoptimized}
-      {...props}
-    />
+    <Image alt={alt} loading={loading} decoding={decoding} unoptimized={unoptimized} {...props} />
   );
 }

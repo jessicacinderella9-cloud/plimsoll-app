@@ -64,11 +64,9 @@ describe("buildHeatmap", () => {
     const days = buildHeatmap([{ asOf: utcDayStart(NOW), amount: SUPPLY }], 0n, NOW);
     expect(days.every((day) => day.bps === null && day.status === "unknown")).toBe(true);
 
-    const before = buildHeatmap(
-      [{ asOf: utcDayStart(NOW), amount: SUPPLY }],
-      SUPPLY,
-      NOW,
-    ).find((day) => day.start < utcDayStart(NOW));
+    const before = buildHeatmap([{ asOf: utcDayStart(NOW), amount: SUPPLY }], SUPPLY, NOW).find(
+      (day) => day.start < utcDayStart(NOW),
+    );
     expect(before?.status).toBe("unknown");
     expect(before?.reportAsOf).toBeNull();
   });
