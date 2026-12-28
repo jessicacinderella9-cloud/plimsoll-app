@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ago, shortAddress, Tier, tierLabel } from "@plimsoll/sdk";
-import { Skeleton, Stat, nowSecs } from "@/components/ui";
+import { CopyButton, Skeleton, Stat, nowSecs } from "@/components/ui";
 import { explorer } from "@/lib/config";
 import { indexer, loadReporterNames } from "@/lib/data";
 import { loadReporterReports } from "@/lib/reporter-data";
@@ -75,10 +75,23 @@ export default function ReporterAnalyticsClient({ address }: { address: string }
   const daysSorted = Object.entries(reportsPerDay).sort(([a], [b]) => a.localeCompare(b));
   const barData = daysSorted.map(([date, count]) => ({ label: date, value: count }));
 
+  // Series variables follow the chart palette chosen in Settings.
   const pieData = [
-    { tier: Tier.AuditorSigned, count: tierCounts[Tier.AuditorSigned] || 0, color: "var(--ok)" },
-    { tier: Tier.IssuerSigned, count: tierCounts[Tier.IssuerSigned] || 0, color: "var(--sea)" },
-    { tier: Tier.Transcribed, count: tierCounts[Tier.Transcribed] || 0, color: "var(--mark)" },
+    {
+      tier: Tier.AuditorSigned,
+      count: tierCounts[Tier.AuditorSigned] || 0,
+      color: "var(--series-1)",
+    },
+    {
+      tier: Tier.IssuerSigned,
+      count: tierCounts[Tier.IssuerSigned] || 0,
+      color: "var(--series-2)",
+    },
+    {
+      tier: Tier.Transcribed,
+      count: tierCounts[Tier.Transcribed] || 0,
+      color: "var(--series-3)",
+    },
   ].filter((d) => d.count > 0);
 
   return (
@@ -93,7 +106,8 @@ export default function ReporterAnalyticsClient({ address }: { address: string }
           <p className="sub">
             <Link href={explorer.account(address)} target="_blank" rel="noreferrer">
               View on explorer
-            </Link>
+            </Link>{" "}
+            <CopyButton value={address} label="reporter address" variant="icon" />
           </p>
         </div>
         <div className="row">
